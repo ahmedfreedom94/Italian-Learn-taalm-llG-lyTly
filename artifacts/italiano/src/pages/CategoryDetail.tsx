@@ -73,8 +73,15 @@ export default function CategoryDetail() {
               variants={itemVariants}
               className="bg-white rounded-2xl p-3 flex flex-col items-center justify-between card-pop h-full border border-slate-50"
             >
-              <div className="text-4xl sm:text-5xl my-2 drop-shadow-sm">
-                {word.emoji}
+              <div className="flex items-center justify-center my-2 w-full min-h-[56px]">
+                {/^\d[\d\s]*$/.test(word.emoji) ? (
+                  <span className="font-bold text-slate-700 leading-none text-center break-all"
+                    style={{ fontSize: word.emoji.replace(/\s/g,"").length <= 3 ? "2.4rem" : word.emoji.replace(/\s/g,"").length <= 5 ? "1.6rem" : "1.1rem" }}>
+                    {word.emoji}
+                  </span>
+                ) : (
+                  <span className="text-4xl sm:text-5xl drop-shadow-sm">{word.emoji}</span>
+                )}
               </div>
               
               <div className="w-full flex flex-col items-center mt-auto">
