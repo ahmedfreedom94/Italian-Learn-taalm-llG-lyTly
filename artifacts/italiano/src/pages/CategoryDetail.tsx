@@ -9,9 +9,7 @@ const containerVariants = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.05,
-    },
+    transition: { staggerChildren: 0.05 },
   },
 };
 
@@ -19,6 +17,77 @@ const itemVariants = {
   hidden: { opacity: 0, scale: 0.8 },
   show: { opacity: 1, scale: 1, transition: { type: "spring", stiffness: 300, damping: 24 } },
 };
+
+function WordCard({
+  emoji,
+  word,
+  categoryId,
+  index,
+  cols = 3,
+}: {
+  emoji: string;
+  word: string;
+  categoryId: string;
+  index: number;
+  cols?: number;
+}) {
+  const useCalendar = isCalendarWord(word, categoryId);
+
+  return (
+    <motion.div
+      key={index}
+      variants={itemVariants}
+      className="bg-white rounded-2xl p-3 flex flex-col items-center justify-between card-pop border border-slate-50"
+      style={{ minHeight: cols === 2 ? "180px" : "auto" }}
+    >
+      <div
+        className="flex items-center justify-center my-2 w-full"
+        style={{ minHeight: cols === 2 ? "100px" : "56px" }}
+      >
+        {useCalendar ? (
+          <CalendarCard word={word} categoryId={categoryId} large={cols === 2} />
+        ) : /^\d[\d\s]*$/.test(emoji) ? (
+          <span
+            className="font-bold text-slate-700 leading-none text-center break-all"
+            style={{
+              fontSize:
+                emoji.replace(/\s/g, "").length <= 3
+                  ? "2.4rem"
+                  : emoji.replace(/\s/g, "").length <= 5
+                  ? "1.6rem"
+                  : "1.1rem",
+            }}
+          >
+            {emoji}
+          </span>
+        ) : (
+          <span className={cols === 2 ? "text-6xl drop-shadow-sm" : "text-4xl sm:text-5xl drop-shadow-sm"}>
+            {emoji}
+          </span>
+        )}
+      </div>
+
+      <div className="w-full flex flex-col items-center mt-auto">
+        <span
+          className="font-display font-bold text-[11px] sm:text-sm text-slate-700 uppercase text-center mb-2 line-clamp-2 w-full"
+          title={word}
+        >
+          {word}
+        </span>
+
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => speakItalian(word)}
+          className="w-full bg-secondary text-white p-2 rounded-xl flex items-center justify-center shadow-sm hover:shadow-md transition-shadow"
+          aria-label={`Pronuncia ${word}`}
+        >
+          <Volume2 className="w-5 h-5" strokeWidth={2.5} />
+        </motion.button>
+      </div>
+    </motion.div>
+  );
+}
 
 export default function CategoryDetail() {
   const { id } = useParams();
@@ -35,6 +104,20 @@ export default function CategoryDetail() {
     );
   }
 
+  const isCalendarCategory =
+    category.id === "mesi-stagioni" || category.id === "giorni-settimana";
+
+  const calendarWords = isCalendarCategory
+    ? category.words.filter((w) => isCalendarWord(w.word, category.id))
+    : [];
+
+  const nonCalendarWords = isCalendarCategory
+    ? category.words.filter((w) => !isCalendarWord(w.word, category.id))
+    : category.words;
+
+  const sectionLabel =
+    category.id === "mesi-stagioni" ? "Stagioni & Altro" : "Altro";
+
   return (
     <div className="flex flex-col min-h-full pb-8">
       {/* Header */}
@@ -48,7 +131,7 @@ export default function CategoryDetail() {
             <ChevronLeft className="w-7 h-7" strokeWidth={3} />
           </motion.button>
         </Link>
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           className="flex-1 bg-white rounded-2xl py-3 px-4 shadow-sm border border-white flex items-center gap-3"
@@ -60,67 +143,59 @@ export default function CategoryDetail() {
         </motion.div>
       </header>
 
-      {/* Words Grid */}
-      <main className="flex-1 px-4">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="show"
-          className="grid grid-cols-3 gap-3 sm:gap-4"
-        >
-          {category.words.map((word, index) => {
-            const useCalendar = isCalendarWord(word.word, category.id);
-
-            return (
-              <motion.div
+      <main className="flex-1 px-4 space-y-6">
+        {/* Calendar section – 2 columns */}
+        {isCalendarCategory && calendarWords.length > 0 && (
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="show"
+            className="grid grid-cols-2 gap-4"
+          >
+            {calendarWords.map((word, index) => (
+              <WordCard
                 key={index}
-                variants={itemVariants}
-                className="bg-white rounded-2xl p-3 flex flex-col items-center justify-between card-pop h-full border border-slate-50"
-              >
-                <div className="flex items-center justify-center my-2 w-full min-h-[56px]">
-                  {useCalendar ? (
-                    <CalendarCard word={word.word} categoryId={category.id} />
-                  ) : /^\d[\d\s]*$/.test(word.emoji) ? (
-                    <span
-                      className="font-bold text-slate-700 leading-none text-center break-all"
-                      style={{
-                        fontSize:
-                          word.emoji.replace(/\s/g, "").length <= 3
-                            ? "2.4rem"
-                            : word.emoji.replace(/\s/g, "").length <= 5
-                            ? "1.6rem"
-                            : "1.1rem",
-                      }}
-                    >
-                      {word.emoji}
-                    </span>
-                  ) : (
-                    <span className="text-4xl sm:text-5xl drop-shadow-sm">{word.emoji}</span>
-                  )}
-                </div>
+                emoji={word.emoji}
+                word={word.word}
+                categoryId={category.id}
+                index={index}
+                cols={2}
+              />
+            ))}
+          </motion.div>
+        )}
 
-                <div className="w-full flex flex-col items-center mt-auto">
-                  <span
-                    className="font-display font-bold text-[11px] sm:text-sm text-slate-700 uppercase text-center mb-2 line-clamp-1 w-full"
-                    title={word.word}
-                  >
-                    {word.word}
-                  </span>
+        {/* Divider + label for extra words */}
+        {isCalendarCategory && nonCalendarWords.length > 0 && (
+          <div className="flex items-center gap-3 px-1">
+            <div className="flex-1 h-px bg-slate-200" />
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+              {sectionLabel}
+            </span>
+            <div className="flex-1 h-px bg-slate-200" />
+          </div>
+        )}
 
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => speakItalian(word.word)}
-                    className="w-full bg-secondary text-white p-2 rounded-xl flex items-center justify-center shadow-sm hover:shadow-md transition-shadow"
-                    aria-label={`Pronuncia ${word.word}`}
-                  >
-                    <Volume2 className="w-5 h-5" strokeWidth={2.5} />
-                  </motion.button>
-                </div>
-              </motion.div>
-            );
-          })}
-        </motion.div>
+        {/* Regular emoji section – 3 columns */}
+        {nonCalendarWords.length > 0 && (
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="show"
+            className="grid grid-cols-3 gap-3 sm:gap-4"
+          >
+            {nonCalendarWords.map((word, index) => (
+              <WordCard
+                key={index}
+                emoji={word.emoji}
+                word={word.word}
+                categoryId={category.id}
+                index={index}
+                cols={3}
+              />
+            ))}
+          </motion.div>
+        )}
       </main>
     </div>
   );
