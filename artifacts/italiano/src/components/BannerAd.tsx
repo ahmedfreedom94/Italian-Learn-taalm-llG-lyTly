@@ -1,16 +1,12 @@
-import { useEffect, useRef } from "react";
-
-const AD_CLIENT = "ca-app-pub-3322579866946140";
-const AD_SLOT = "1119585755";
+import { useEffect } from "react";
+import { showBanner, isNative } from "@/lib/admob";
 
 export default function BannerAd() {
-  const adRef = useRef<HTMLModElement>(null);
-
   useEffect(() => {
-    try {
-      ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
-    } catch {}
+    showBanner().catch(() => {});
   }, []);
+
+  if (isNative()) return null;
 
   return (
     <div
@@ -20,37 +16,19 @@ export default function BannerAd() {
         left: "50%",
         transform: "translateX(-50%)",
         width: "min(480px, 100vw)",
-        background: "#f9f9f9",
-        borderTop: "1px solid #e0e0e0",
+        height: "56px",
+        background: "#f1f1f1",
+        borderTop: "1px solid #ddd",
         zIndex: 1000,
         display: "flex",
-        flexDirection: "column",
         alignItems: "center",
-        boxShadow: "0 -2px 10px rgba(0,0,0,0.08)",
+        justifyContent: "center",
+        boxShadow: "0 -2px 8px rgba(0,0,0,0.06)",
       }}
     >
-      <div
-        style={{
-          fontSize: "9px",
-          color: "#aaa",
-          fontFamily: "sans-serif",
-          alignSelf: "flex-start",
-          padding: "2px 8px 0",
-          letterSpacing: "0.5px",
-          textTransform: "uppercase",
-        }}
-      >
-        إعلان
-      </div>
-      <ins
-        ref={adRef}
-        className="adsbygoogle"
-        style={{ display: "block", width: "min(480px, 100vw)", height: "50px" }}
-        data-ad-client={AD_CLIENT}
-        data-ad-slot={AD_SLOT}
-        data-ad-format="banner"
-        data-full-width-responsive="true"
-      />
+      <span style={{ fontSize: "11px", color: "#aaa", fontFamily: "sans-serif" }}>
+        إعلان AdMob — يظهر فقط داخل التطبيق
+      </span>
     </div>
   );
 }

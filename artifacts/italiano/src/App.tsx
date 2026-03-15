@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -8,6 +8,7 @@ import CategoryDetail from "@/pages/CategoryDetail";
 import NotFound from "@/pages/not-found";
 import InterstitialAd from "@/components/InterstitialAd";
 import BannerAd from "@/components/BannerAd";
+import { initAdMob } from "@/lib/admob";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,10 @@ function App() {
     const seen = sessionStorage.getItem("ad_shown");
     return !seen;
   });
+
+  useEffect(() => {
+    initAdMob().catch(() => {});
+  }, []);
 
   function handleAdClose() {
     sessionStorage.setItem("ad_shown", "1");
