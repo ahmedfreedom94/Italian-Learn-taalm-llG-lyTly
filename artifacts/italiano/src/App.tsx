@@ -7,6 +7,7 @@ import Home from "@/pages/Home";
 import CategoryDetail from "@/pages/CategoryDetail";
 import NotFound from "@/pages/not-found";
 import InterstitialAd from "@/components/InterstitialAd";
+import BannerAd from "@/components/BannerAd";
 
 const queryClient = new QueryClient();
 
@@ -36,7 +37,7 @@ function App() {
       <TooltipProvider>
         {/* We constrain the app view to max-w-md to make it feel like a mobile app even on desktop */}
         <div className="min-h-screen bg-zinc-100 flex justify-center w-full overflow-x-hidden">
-          <div className="w-full max-w-md bg-gradient-to-b from-[#e8f4fd] to-[#d6ebfe] min-h-screen shadow-2xl relative overflow-x-hidden no-scrollbar flex flex-col">
+          <div className="w-full max-w-md bg-gradient-to-b from-[#e8f4fd] to-[#d6ebfe] min-h-screen shadow-2xl relative overflow-x-hidden no-scrollbar flex flex-col pb-16">
             
             {/* Playful decorative background shapes */}
             <div className="absolute top-0 left-0 w-full h-64 overflow-hidden pointer-events-none opacity-40 z-0">
@@ -51,6 +52,9 @@ function App() {
 
           </div>
         </div>
+
+        {/* Bottom Banner Ad — always visible */}
+        <BannerAd />
 
         {/* Interstitial Ad — shown once per session on launch */}
         {showAd && <InterstitialAd onClose={handleAdClose} />}
