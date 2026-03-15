@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 
 const AD_CLIENT = "ca-app-pub-3322579866946140";
-const AD_SLOT = "9965740765";
+const AD_SLOT = "8319418928";
 
 type Props = { onClose: () => void };
 
