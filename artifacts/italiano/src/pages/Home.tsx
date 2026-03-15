@@ -29,8 +29,9 @@ export default function Home() {
           transition={{ type: "spring", bounce: 0.5 }}
           className="bg-white/80 backdrop-blur-md border border-white shadow-sm rounded-3xl p-4 text-center"
         >
-          <h1 className="text-3xl font-display text-primary drop-shadow-sm">
-            Impara l'Italiano
+          <h1 className="text-2xl font-display text-primary drop-shadow-sm leading-snug">
+            تعلم اللغة الإيطالية<br />
+            <span className="text-xl">learn Italian 🇮🇹</span>
           </h1>
           <p className="text-sm text-slate-500 mt-1 font-semibold">
             Tocca una categoria per iniziare!
