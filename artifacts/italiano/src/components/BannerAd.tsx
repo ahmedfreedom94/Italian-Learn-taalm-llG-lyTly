@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
 const AD_CLIENT = "ca-app-pub-3322579866946140";
-const AD_SLOT = "7259686376";
+const AD_SLOT = "1119585755";
 
 export default function BannerAd() {
   const adRef = useRef<HTMLModElement>(null);
