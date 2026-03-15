@@ -52,9 +52,7 @@ function WordCard({
             <SeasonCard word={word} />
           </div>
         ) : useAppliance ? (
-          <div style={{ width: "64px", height: "64px" }}>
-            <ApplianceCard word={word} />
-          </div>
+          <ApplianceCard word={word} />
         ) : /^\d[\d\s]*$/.test(emoji) ? (
           <span
             className="font-bold text-slate-700 leading-none text-center break-all"
