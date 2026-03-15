@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -5,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/Home";
 import CategoryDetail from "@/pages/CategoryDetail";
 import NotFound from "@/pages/not-found";
+import InterstitialAd from "@/components/InterstitialAd";
 
 const queryClient = new QueryClient();
 
@@ -19,6 +21,16 @@ function Router() {
 }
 
 function App() {
+  const [showAd, setShowAd] = useState(() => {
+    const seen = sessionStorage.getItem("ad_shown");
+    return !seen;
+  });
+
+  function handleAdClose() {
+    sessionStorage.setItem("ad_shown", "1");
+    setShowAd(false);
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -39,6 +51,10 @@ function App() {
 
           </div>
         </div>
+
+        {/* Interstitial Ad — shown once per session on launch */}
+        {showAd && <InterstitialAd onClose={handleAdClose} />}
+
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
