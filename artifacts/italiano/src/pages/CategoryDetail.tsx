@@ -5,6 +5,7 @@ import { categories } from "@/data/vocabulary";
 import { speakItalian } from "@/lib/speech";
 import CalendarCard, { isCalendarWord } from "@/components/CalendarCard";
 import SeasonCard, { isSeasonWord } from "@/components/SeasonCard";
+import ApplianceCard, { isApplianceWord } from "@/components/ApplianceCard";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -32,6 +33,7 @@ function WordCard({
 }) {
   const useCalendar = isCalendarWord(word, categoryId);
   const useSeason = isSeasonWord(word);
+  const useAppliance = categoryId === "elettrodomestici" && isApplianceWord(word);
   const large = cols === 2;
 
   return (
@@ -48,6 +50,10 @@ function WordCard({
         ) : useSeason ? (
           <div className="w-full px-2" style={{ maxWidth: large ? "160px" : "72px" }}>
             <SeasonCard word={word} />
+          </div>
+        ) : useAppliance ? (
+          <div style={{ width: "64px", height: "64px" }}>
+            <ApplianceCard word={word} />
           </div>
         ) : /^\d[\d\s]*$/.test(emoji) ? (
           <span
