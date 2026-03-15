@@ -6,6 +6,7 @@ import { speakItalian } from "@/lib/speech";
 import CalendarCard, { isCalendarWord } from "@/components/CalendarCard";
 import SeasonCard, { isSeasonWord } from "@/components/SeasonCard";
 import ApplianceCard, { isApplianceWord } from "@/components/ApplianceCard";
+import VocabImage from "@/components/VocabImage";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -68,9 +69,7 @@ function WordCard({
             {emoji}
           </span>
         ) : (
-          <span className={large ? "text-6xl drop-shadow-sm" : "text-4xl sm:text-5xl drop-shadow-sm"}>
-            {emoji}
-          </span>
+          <VocabImage word={word} emoji={emoji} size={large ? 80 : 72} />
         )}
       </div>
 

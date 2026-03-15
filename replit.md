@@ -91,6 +91,23 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/italiano` (`@workspace/italiano`)
+
+Italian language learning web app "Impara l'Italiano" built with React + Vite.
+
+- **Route**: `/` (root preview path)
+- **Design**: Light blue background, white rounded cards, mobile-first (~480px), orange speech buttons
+- **Data**: All vocabulary in `src/data/vocabulary.ts` — 34+ categories, no backend
+- **AI Images**: 438+ photorealistic AI-generated images in `public/vocab-images/` (word slug = `word.toLowerCase().replace(/\s+/g,"_")`)
+- **Image System**: `VocabImage` component — tries `/vocab-images/{slug}.png`, falls back to emoji
+- **Special Renderers**:
+  - `CalendarCard` — GIORNI DELLA SETTIMANA (days) + MESI E STAGIONI (months) in 2-col grid
+  - `SeasonCard` — SVG illustrated seasons (PRIMAVERA/ESTATE/AUTUNNO/INVERNO)
+  - `ApplianceCard` — ELETTRODOMESTICI uses `/appliances/` folder images (separate AI-generated set)
+  - NUMERI — displays large bold number text (no image)
+  - COLORI/FORME — uses emoji (colored shapes are self-explanatory)
+- **Speech**: Web Speech API with `it-IT` voice, orange Volume2 button on each card
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
