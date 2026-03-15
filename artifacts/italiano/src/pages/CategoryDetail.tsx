@@ -4,6 +4,7 @@ import { ChevronLeft, Volume2 } from "lucide-react";
 import { categories } from "@/data/vocabulary";
 import { speakItalian } from "@/lib/speech";
 import CalendarCard, { isCalendarWord } from "@/components/CalendarCard";
+import SeasonCard, { isSeasonWord } from "@/components/SeasonCard";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -22,30 +23,32 @@ function WordCard({
   emoji,
   word,
   categoryId,
-  index,
   cols = 3,
 }: {
   emoji: string;
   word: string;
   categoryId: string;
-  index: number;
-  cols?: number;
+  cols?: 2 | 3;
 }) {
   const useCalendar = isCalendarWord(word, categoryId);
+  const useSeason = isSeasonWord(word);
+  const large = cols === 2;
 
   return (
     <motion.div
-      key={index}
       variants={itemVariants}
       className="bg-white rounded-2xl p-3 flex flex-col items-center justify-between card-pop border border-slate-50"
-      style={{ minHeight: cols === 2 ? "180px" : "auto" }}
     >
       <div
         className="flex items-center justify-center my-2 w-full"
-        style={{ minHeight: cols === 2 ? "100px" : "56px" }}
+        style={{ minHeight: large ? "130px" : "60px" }}
       >
         {useCalendar ? (
-          <CalendarCard word={word} categoryId={categoryId} large={cols === 2} />
+          <CalendarCard word={word} categoryId={categoryId} large={large} />
+        ) : useSeason ? (
+          <div className="w-full px-2" style={{ maxWidth: large ? "160px" : "72px" }}>
+            <SeasonCard word={word} />
+          </div>
         ) : /^\d[\d\s]*$/.test(emoji) ? (
           <span
             className="font-bold text-slate-700 leading-none text-center break-all"
@@ -61,7 +64,7 @@ function WordCard({
             {emoji}
           </span>
         ) : (
-          <span className={cols === 2 ? "text-6xl drop-shadow-sm" : "text-4xl sm:text-5xl drop-shadow-sm"}>
+          <span className={large ? "text-6xl drop-shadow-sm" : "text-4xl sm:text-5xl drop-shadow-sm"}>
             {emoji}
           </span>
         )}
@@ -89,6 +92,16 @@ function WordCard({
   );
 }
 
+function SectionDivider({ label }: { label: string }) {
+  return (
+    <div className="flex items-center gap-3 px-1 my-2">
+      <div className="flex-1 h-px bg-slate-200" />
+      <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">{label}</span>
+      <div className="flex-1 h-px bg-slate-200" />
+    </div>
+  );
+}
+
 export default function CategoryDetail() {
   const { id } = useParams();
   const category = categories.find((c) => c.id === id);
@@ -104,19 +117,15 @@ export default function CategoryDetail() {
     );
   }
 
-  const isCalendarCategory =
-    category.id === "mesi-stagioni" || category.id === "giorni-settimana";
+  const isMesi = category.id === "mesi-stagioni";
+  const isGiorni = category.id === "giorni-settimana";
+  const isCalendarCat = isMesi || isGiorni;
 
-  const calendarWords = isCalendarCategory
-    ? category.words.filter((w) => isCalendarWord(w.word, category.id))
-    : [];
-
-  const nonCalendarWords = isCalendarCategory
-    ? category.words.filter((w) => !isCalendarWord(w.word, category.id))
+  const calendarWords = isCalendarCat ? category.words.filter((w) => isCalendarWord(w.word, category.id)) : [];
+  const seasonWords = isMesi ? category.words.filter((w) => isSeasonWord(w.word)) : [];
+  const otherWords = isCalendarCat
+    ? category.words.filter((w) => !isCalendarWord(w.word, category.id) && !isSeasonWord(w.word))
     : category.words;
-
-  const sectionLabel =
-    category.id === "mesi-stagioni" ? "Stagioni & Altro" : "Altro";
 
   return (
     <div className="flex flex-col min-h-full pb-8">
@@ -143,56 +152,38 @@ export default function CategoryDetail() {
         </motion.div>
       </header>
 
-      <main className="flex-1 px-4 space-y-6">
+      <main className="flex-1 px-4 space-y-4">
         {/* Calendar section – 2 columns */}
-        {isCalendarCategory && calendarWords.length > 0 && (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="show"
-            className="grid grid-cols-2 gap-4"
-          >
-            {calendarWords.map((word, index) => (
-              <WordCard
-                key={index}
-                emoji={word.emoji}
-                word={word.word}
-                categoryId={category.id}
-                index={index}
-                cols={2}
-              />
+        {calendarWords.length > 0 && (
+          <motion.div variants={containerVariants} initial="hidden" animate="show" className="grid grid-cols-2 gap-4">
+            {calendarWords.map((word, i) => (
+              <WordCard key={i} emoji={word.emoji} word={word.word} categoryId={category.id} cols={2} />
             ))}
           </motion.div>
         )}
 
-        {/* Divider + label for extra words */}
-        {isCalendarCategory && nonCalendarWords.length > 0 && (
-          <div className="flex items-center gap-3 px-1">
-            <div className="flex-1 h-px bg-slate-200" />
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-              {sectionLabel}
-            </span>
-            <div className="flex-1 h-px bg-slate-200" />
-          </div>
+        {/* Seasons section – 2 columns with illustrated SVG cards */}
+        {seasonWords.length > 0 && (
+          <>
+            <SectionDivider label="Stagioni" />
+            <motion.div variants={containerVariants} initial="hidden" animate="show" className="grid grid-cols-2 gap-4">
+              {seasonWords.map((word, i) => (
+                <WordCard key={i} emoji={word.emoji} word={word.word} categoryId={category.id} cols={2} />
+              ))}
+            </motion.div>
+          </>
         )}
 
-        {/* Regular emoji section – 3 columns */}
-        {nonCalendarWords.length > 0 && (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="show"
-            className="grid grid-cols-3 gap-3 sm:gap-4"
-          >
-            {nonCalendarWords.map((word, index) => (
-              <WordCard
-                key={index}
-                emoji={word.emoji}
-                word={word.word}
-                categoryId={category.id}
-                index={index}
-                cols={3}
-              />
+        {/* Divider before other words */}
+        {isCalendarCat && otherWords.length > 0 && (
+          <SectionDivider label={isGiorni ? "Altro" : "Altro"} />
+        )}
+
+        {/* Remaining words – 3 columns */}
+        {otherWords.length > 0 && (
+          <motion.div variants={containerVariants} initial="hidden" animate="show" className="grid grid-cols-3 gap-3 sm:gap-4">
+            {otherWords.map((word, i) => (
+              <WordCard key={i} emoji={word.emoji} word={word.word} categoryId={category.id} cols={3} />
             ))}
           </motion.div>
         )}
